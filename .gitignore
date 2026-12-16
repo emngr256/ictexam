@@ -1,0 +1,8 @@
+# Dependencies and build artifacts
+web-app/node_modules/
+java-app/out/
+*.class
+*.log
+.DS_Store
+Thumbs.db
+~$*.docx

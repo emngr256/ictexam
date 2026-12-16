@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 6
+
+title Topic #7: Comment in a Social Media App - UML Deployment Diagram
+
+node "Client Tier (PC / Browser)" {
+  artifact "Web Browser\n(index.html, app.js, style.css)" as Browser
+  artifact "Java Console Client\n(Main + CommentService)" as JavaCLI
+  artifact "REST Client / curl\n(api-tests.http)" as RestClient
+}
+
+node "Application Server Tier" {
+  node "Node.js + Express\n(localhost:3000)" {
+    component "server.js\n(/items, /items/:id)" as ExpressAPI
+    component "db.js (pg Pool)" as PgPool
+  }
+}
+
+node "Database Tier" {
+  database "PostgreSQL 18\n(localhost:5432)" {
+    storage "social_media_db\nTable: comments" as PgDB
+  }
+  database "MongoDB Server\n(localhost:27017)" {
+    storage "social_media_db\nCollections: comments, counters" as MongoDB
+  }
+}
+
+Browser --> ExpressAPI : HTTP / JSON\n(port 3000)
+RestClient --> ExpressAPI : HTTP / JSON\n(port 3000)
+ExpressAPI --> PgPool
+PgPool --> PgDB : TCP/IP (pg)\nport 5432
+JavaCLI --> PgDB : JDBC (postgresql-42.7.8)\nport 5432
+JavaCLI --> MongoDB : MongoDB Wire Protocol\n(mongodb-driver-sync 5.6.0)\nport 27017
+
+@enduml

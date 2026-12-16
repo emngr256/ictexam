@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- [EN] Document metadata and stylesheet link / [RU] Метаданные документа и подключение стилей -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Comment Manager — ICT Creative Exam</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Social Media Comment Manager</h1>
+        <p class="subtitle">Topic #7: Comment in a Social Media App &middot; Node.js + Express + PostgreSQL REST CRUD</p>
+      </div>
+      <div class="stats-bar" id="stats-bar">
+        <span class="stat-pill">Comments: <strong id="stat-total">0</strong></span>
+        <span class="stat-pill">Total Likes: <strong id="stat-likes">0</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- [EN] Live REST API Response Console (shows HTTP status and JSON payload) -->
+    <!-- [RU] Консоль последнего ответа REST API (показывает HTTP-статус и JSON) -->
+    <section class="card inspector-card">
+      <div class="section-head">
+        <h2>REST API Response Inspector</h2>
+        <span id="api-badge" class="badge badge-idle">Ready</span>
+      </div>
+      <pre id="api-log" class="api-log">Waiting for API request...</pre>
+    </section>
+
+    <div class="grid-layout">
+      <!-- [EN] Create / Edit Comment Form / [RU] Форма создания и редактирования комментария -->
+      <section class="card">
+        <h2 id="form-title">Create New Comment</h2>
+        <form id="comment-form">
+          <input type="hidden" id="comment-id" />
+
+          <div class="form-row">
+            <label for="post-id">Post ID *</label>
+            <input type="number" id="post-id" min="1" placeholder="e.g. 101" required />
+          </div>
+
+          <div class="form-row">
+            <label for="author-username">Author Username *</label>
+            <input type="text" id="author-username" placeholder="e.g. @alan_b" required />
+          </div>
+
+          <div class="form-row">
+            <label for="content">Comment Content *</label>
+            <textarea id="content" rows="3" placeholder="Write a comment..." required></textarea>
+          </div>
+
+          <div class="form-two-cols">
+            <div class="form-row">
+              <label for="likes-count">Likes Count</label>
+              <input type="number" id="likes-count" min="0" value="0" />
+            </div>
+            <div class="form-row">
+              <label for="parent-id">Parent Comment ID (optional)</label>
+              <input type="number" id="parent-id" min="1" placeholder="Top-level" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="EDITED">EDITED</option>
+              <option value="FLAGGED">FLAGGED</option>
+              <option value="HIDDEN">HIDDEN</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">Save Comment (POST)</button>
+            <button type="button" class="btn btn-secondary" id="reset-btn">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- [EN] Filter & Find by ID Controls / [RU] Фильтры и поиск комментария по ID -->
+      <section class="card">
+        <h2>Filter &amp; Lookup</h2>
+
+        <div class="lookup-box">
+          <h3>Find Comment by ID (<code>GET /items/:id</code>)</h3>
+          <div class="inline-group">
+            <input type="number" id="lookup-id" min="1" placeholder="Enter Comment ID..." />
+            <button type="button" class="btn btn-primary" id="lookup-btn">Find</button>
+          </div>
+          <div id="lookup-result" class="lookup-result hidden"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="filter-box">
+          <h3>Filter Feed (<code>GET /items</code>)</h3>
+          <div class="form-two-cols">
+            <div class="form-row">
+              <label for="filter-post">Filter by Post ID</label>
+              <input type="number" id="filter-post" min="1" placeholder="All posts" />
+            </div>
+            <div class="form-row">
+              <label for="filter-status">Filter by Status</label>
+              <select id="filter-status">
+                <option value="">All statuses</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="EDITED">EDITED</option>
+                <option value="FLAGGED">FLAGGED</option>
+                <option value="HIDDEN">HIDDEN</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="apply-filter-btn">Apply Filter</button>
+            <button type="button" class="btn btn-secondary" id="clear-filter-btn">Show All</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- [EN] Dynamic Comments Table / [RU] Динамическая таблица комментариев -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Comments Feed</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Post</th>
+              <th>Author</th>
+              <th>Content</th>
+              <th>Likes</th>
+              <th>Reply To</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="comments-tbody">
+            <tr>
+              <td colspan="8" class="empty-cell">Loading comments...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

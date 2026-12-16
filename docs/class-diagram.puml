@@ -1,0 +1,113 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 6
+
+title Topic #7: Comment in a Social Media App - UML Class Diagram
+
+abstract class BaseEntity {
+  - id: Integer
+  - createdAt: LocalDateTime
+  - updatedAt: LocalDateTime
+  + {abstract} getEntityType(): String
+  + touchUpdatedAt(): void
+  + getId(): Integer
+  + setId(id: Integer): void
+}
+
+enum CommentStatus {
+  ACTIVE
+  EDITED
+  FLAGGED
+  HIDDEN
+  + {static} fromString(value: String): CommentStatus
+}
+
+class Comment {
+  - postId: int
+  - authorUsername: String
+  - content: String
+  - likesCount: int
+  - parentCommentId: Integer
+  - status: CommentStatus
+  + getEntityType(): String
+  + incrementLikes(): void
+  + toFormattedRow(): String
+}
+
+interface "CrudRepository<T, ID>" as CrudRepository {
+  + save(entity: T): T
+  + findById(id: ID): Optional<T>
+  + findAll(): List<T>
+  + update(entity: T): T
+  + deleteById(id: ID): boolean
+  + count(): long
+}
+
+interface CommentRepository {
+  + findByPostId(postId: int): List<Comment>
+  + findByAuthor(authorUsername: String): List<Comment>
+  + incrementLikes(id: int): Optional<Comment>
+  + getBackendName(): String
+  + initializeStorage(): void
+}
+
+class PostgresCommentRepository {
+  - url: String
+  - user: String
+  - password: String
+  + save(comment: Comment): Comment
+  + findById(id: Integer): Optional<Comment>
+  + findAll(): List<Comment>
+  + update(comment: Comment): Comment
+  + deleteById(id: Integer): boolean
+}
+
+class MongoCommentRepository {
+  - connectionUri: String
+  - databaseName: String
+  - collectionName: String
+  + save(comment: Comment): Comment
+  + findById(id: Integer): Optional<Comment>
+  + findAll(): List<Comment>
+  + update(comment: Comment): Comment
+  + deleteById(id: Integer): boolean
+}
+
+class CommentService {
+  - repository: CommentRepository
+  + setRepository(repository: CommentRepository): void
+  + createComment(...): Comment
+  + getCommentById(id: int): Comment
+  + getAllComments(): List<Comment>
+  + updateComment(...): Comment
+  + likeComment(id: int): Comment
+  + deleteComment(id: int): void
+}
+
+class DatabaseConfig {
+  + {static} getPostgresUrl(): String
+  + {static} getMongoUri(): String
+}
+
+class RepositoryException
+class EntityNotFoundException
+class Main
+
+BaseEntity <|-- Comment
+Comment --> CommentStatus : has status
+CrudRepository <|-- CommentRepository
+CommentRepository <|.. PostgresCommentRepository
+CommentRepository <|.. MongoCommentRepository
+CommentService o-- "1" CommentRepository : uses polymorphically
+CommentService ..> Comment : manages
+PostgresCommentRepository ..> DatabaseConfig : reads
+MongoCommentRepository ..> DatabaseConfig : reads
+PostgresCommentRepository ..> RepositoryException : throws
+MongoCommentRepository ..> RepositoryException : throws
+CommentService ..> EntityNotFoundException : throws
+Main ..> CommentService : invokes
+Main ..> PostgresCommentRepository : creates
+Main ..> MongoCommentRepository : creates
+
+@enduml

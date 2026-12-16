@@ -1,0 +1,48 @@
+### [EN] REST API Test Suite for Topic #7: Comment in a Social Media App
+### [RU] Набор HTTP-тестов для REST API (Тема №7: Комментарий в соцсети)
+
+@baseUrl = http://localhost:3000
+
+### 1. List all comments (GET /items)
+GET {{baseUrl}}/items
+
+### 2. Filter comments by post_id (GET /items?post_id=101)
+GET {{baseUrl}}/items?post_id=101
+
+### 3. Get single comment by ID (GET /items/1)
+GET {{baseUrl}}/items/1
+
+### 4. Create a new comment (POST /items)
+POST {{baseUrl}}/items
+Content-Type: application/json
+
+{
+  "post_id": 105,
+  "author_username": "@alan_b",
+  "content": "Testing REST API comment creation via Node.js and PostgreSQL!",
+  "likes_count": 3,
+  "status": "ACTIVE"
+}
+
+### 5. Update a comment completely (PUT /items/6)
+PUT {{baseUrl}}/items/6
+Content-Type: application/json
+
+{
+  "post_id": 105,
+  "author_username": "@alan_b",
+  "content": "Updated comment text via PUT /items/:id",
+  "likes_count": 7,
+  "status": "EDITED"
+}
+
+### 6. Like a comment via partial update (PATCH /items/1)
+PATCH {{baseUrl}}/items/1
+Content-Type: application/json
+
+{
+  "increment_like": true
+}
+
+### 7. Delete a comment (DELETE /items/6)
+DELETE {{baseUrl}}/items/6

@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+
+title Database Schema: PostgreSQL Table & MongoDB Document Collection
+
+entity "comments (PostgreSQL Table)" as pg_comments {
+  * **id** : SERIAL <<PK>>
+  --
+  * post_id : INT <<NOT NULL, CHECK > 0>>
+  * author_username : VARCHAR(60) <<NOT NULL>>
+  * content : TEXT <<NOT NULL>>
+  * likes_count : INT <<DEFAULT 0, CHECK >= 0>>
+  parent_comment_id : INT <<FK -> comments.id>>
+  * status : VARCHAR(20) <<ACTIVE|EDITED|FLAGGED|HIDDEN>>
+  * created_at : TIMESTAMP <<DEFAULT NOW()>>
+  * updated_at : TIMESTAMP <<DEFAULT NOW()>>
+}
+
+entity "comments (MongoDB Collection)" as mongo_comments {
+  * **_id** : ObjectId <<BSON PK>>
+  * **id** : Int32 <<UNIQUE INDEX>>
+  --
+  * post_id : Int32 <<INDEX>>
+  * author_username : String
+  * content : String
+  * likes_count : Int32
+  parent_comment_id : Int32 / null
+  * status : String
+  * created_at : String (ISO-8601)
+  * updated_at : String (ISO-8601)
+}
+
+entity "counters (MongoDB Collection)" as mongo_counters {
+  * **_id** : String ("comment_id")
+  --
+  * seq : Int32
+}
+
+pg_comments ||--o{ pg_comments : "parent_comment_id (replies)"
+mongo_counters ..> mongo_comments : "generates sequential id"
+
+@enduml

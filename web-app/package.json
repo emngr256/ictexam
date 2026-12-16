@@ -1,0 +1,16 @@
+{
+  "name": "social-media-comment-web-app",
+  "version": "1.0.0",
+  "description": "Topic 7: Comment in a Social Media App - Node.js + Express + PostgreSQL REST API and CRUD Frontend",
+  "main": "server.js",
+  "scripts": {
+    "setup-db": "node setup-db.js",
+    "start": "node server.js"
+  },
+  "author": "Alan Bekmukhambetov",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  }
+}
