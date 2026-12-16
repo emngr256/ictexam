@@ -99,8 +99,10 @@ powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 3000 -State 
 if errorlevel 1 (
     echo       Port 3000 is already active. Reusing existing server.
 ) else (
-    start "Social Media Comment Web Server (Port 3000)" /D "%WEB_DIR%" cmd /k "npm start"
-    timeout /t 2 /nobreak >nul
+    pushd "%WEB_DIR%"
+    start "Social Media Comment Web Server (Port 3000)" cmd /k "node server.js"
+    popd
+    powershell -NoProfile -Command "Start-Sleep -Seconds 2"
 )
 
 REM [EN] Open the Web UI in the default browser
